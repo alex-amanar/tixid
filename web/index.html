@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>tixid</title>
+<style>
+  :root { --bg:#17151a; --card:#221f26; --ink:#efeaf2; --dim:#9b93a3; --gold:#d9a441; --good:#7fb069; --bad:#c0574f; --pawn:48px; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif;
+         overscroll-behavior:none; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .app { height:100dvh; display:flex; flex-direction:column; }
+  header { display:flex; gap:10px; align-items:center; padding:10px 14px; border-bottom:1px solid #2e2a33; }
+  h1 { font-size:18px; margin:0 8px 0 0; letter-spacing:2px; }
+  h1 b { color:var(--gold); }
+  button { font:inherit; color:inherit; background:var(--card); border:1px solid #3a3540; border-radius:10px; padding:10px 16px; cursor:pointer; touch-action:manipulation; }
+  button:hover { border-color:var(--gold); }
+  button.primary { background:var(--gold); color:#17151a; border-color:var(--gold); font-weight:700; }
+  button:disabled { opacity:.4; cursor:default; }
+  .spacer { flex:1; }
+  .dim { color:var(--dim); }
+  main { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:14px; overflow:auto; }
+  .phasebar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .who b { color:var(--gold); }
+
+  /* guess grid: 2x2, fills the screen on a tablet */
+  .grid { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; }
+  @media (max-width:560px) { .grid { grid-template-columns:1fr; grid-template-rows:repeat(4, minmax(220px, 1fr)); } }
+  @media (min-aspect-ratio: 16/9) { .grid { grid-template-columns:repeat(4, 1fr); grid-template-rows:1fr; } }
+  .card { position:relative; background:var(--card); border:3px solid #2e2a33; border-radius:12px; overflow:hidden; min-height:0; }
+  .card img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
+  /* reveal emphasis: static, high-contrast, e-ink safe — everything instant, nothing moves */
+  .card.target { border:6px solid #fff; box-shadow:0 0 0 3px #000, 0 0 0 6px #fff; }
+  .card.muted { filter:grayscale(1) brightness(.55); }
+  .card .pick { position:absolute; top:0; right:0; z-index:4; background:#fff; color:#000;
+                 border-left:3px solid #000; border-bottom:3px solid #000; border-bottom-left-radius:12px;
+                 font-weight:900; letter-spacing:1px; white-space:nowrap;
+                 font-size:clamp(18px,4vmin,34px); padding:6px 16px; }
+
+  /* pawns */
+  .pawn { width:var(--pawn); height:var(--pawn); cursor:grab; touch-action:none; flex:none; position:relative; }
+  .pawn svg { width:100%; height:100%; display:block; pointer-events:none; }
+  .pawn.placed { position:absolute; z-index:5; filter:drop-shadow(0 2px 3px #0009); }
+  .pawn.dragging { position:fixed; z-index:99; pointer-events:none; transform:translate(-50%,-50%) scale(1.15); cursor:grabbing; }
+  .pawn.ok { outline:4px solid #fff; box-shadow:0 0 0 3px #000, 0 2px 8px #0009; }
+  .pawn.no { outline:3px solid var(--bad); }
+  .pawn.no svg { filter:grayscale(1) brightness(.7); }
+  /* verdict badges: solid high-contrast blocks, legible in grayscale by shape + weight */
+  .pawn .verdict { position:absolute; top:-12px; right:-12px; z-index:6; pointer-events:none;
+                    min-width:36px; height:36px; padding:0 5px; display:flex; align-items:center; justify-content:center;
+                    font-size:26px; font-weight:900; line-height:1; border-radius:8px; }
+  .pawn.ok .verdict { background:#fff; color:#000; border:3px solid #000; }
+  .pawn.no .verdict { background:#000; color:#fff; border:3px solid #fff; }
+  #tray { display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-height:calc(var(--pawn) + 20px);
+          padding:10px 12px; background:var(--card); border:1px dashed #3a3540; border-radius:12px; }
+  #tray .label { color:var(--dim); font-size:14px; margin-right:4px; }
+
+  /* secret (storyteller) phase */
+  .secret { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .secret img { max-width:min(92vw, 70dvh); max-height:70dvh; border-radius:14px; border:3px solid var(--gold); box-shadow:0 10px 44px #000b; }
+
+  /* setup */
+  .setup { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; }
+  .setup h2 { margin:0; font-size:26px; }
+  .counts { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .counts button { width:84px; height:84px; font-size:26px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-width:2px; }
+  .dot { width:16px; height:16px; border-radius:50%; box-shadow:inset 0 -3px 0 #0002; }
+  .empty { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .toast { position:fixed; bottom:18px; right:18px; background:var(--gold); color:#17151a; padding:10px 16px; border-radius:8px; font-weight:600; z-index:200; }
+  .seed { color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>tix<b>id</b></h1>
+    <span id="nav" class="dim"></span>
+    <span class="spacer"></span>
+    <button id="newgame" title="back to setup">new game</button>
+    <button id="fresh" class="primary">fresh round</button>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const PALETTE = ["#e6194b", "#3cb44b", "#ffd23f", "#4f6df5", "#f58231", "#a05ce6", "#38c6c6", "#f032e6"];
+// Mirrors the server's game state; server.py is the single source of truth for
+// phase/idx/count/target/pawns. The page only re-renders when that JSON changes.
+const state = { rounds: [], idx: 0, phase: "setup", count: 0, target: null, pawns: [], fresh: { status: "idle" } };
+let pawnEls = [];
+let lastStateKey = "";
+let booted = false;
+let dragging = false;
+let freshWasGenerating = false;
+
+/* ---------- pawns ---------- */
+
+/* Classic chess-pawn silhouette (orb head, thin collar, flaring body, base plinth):
+   one closed path, symmetric about x=50 in a 0 0 100 100 viewBox. Fill only, no strokes.
+   Right half authored top-to-bottom; left half is the exact mirror (x -> 100 - x). */
+const PAWN_PATH = "M50 4 C58 4 64 8 64 17 C64 25 55 26 55 30 C55 34 59 36 59 40 C59 54 62 68 71 78 C74 81 78 83 78 87 L78 96 L22 96 L22 87 C22 83 26 81 29 78 C38 68 41 54 41 40 C41 36 45 34 45 30 C45 26 36 25 36 17 C36 8 42 4 50 4 Z";
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function makePawn(i) {
+  const el = document.createElement("div");
+  el.className = "pawn";
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", PAWN_PATH);
+  path.setAttribute("fill", PALETTE[i % PALETTE.length]);
+  svg.appendChild(path);
+  const num = document.createElementNS(SVG_NS, "text");
+  num.setAttribute("x", "50");
+  num.setAttribute("y", "84"); // sits on the base plinth / flared body, the widest solid part
+  num.setAttribute("dy", "0.35em");
+  num.setAttribute("text-anchor", "middle");
+  num.setAttribute("fill", "#17151a");
+  num.setAttribute("font-weight", "800");
+  num.setAttribute("font-size", "30");
+  num.textContent = i + 1;
+  svg.appendChild(num);
+  el.appendChild(svg);
+  el.addEventListener("pointerdown", e => dragPawn(e, el, i));
+  return el;
+}
+
+function dragPawn(e, el, i) {
+  if (state.phase === "reveal") return; // frozen after reveal
+  e.preventDefault();
+  dragging = true; // suppress poll re-renders mid-drag; the next tick applies them
+  try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  // remember where the pawn sat before the drag, so an outside drop can revert to it
+  const prevParent = el.parentNode, prevLeft = el.style.left, prevTop = el.style.top;
+  const revert = () => {
+    el.style.left = prevLeft; el.style.top = prevTop;
+    if (prevParent && prevParent.isConnected) prevParent.appendChild(el);
+    else placePawn(el, i);
+  };
+  el.classList.add("dragging");
+  const move = ev => { el.style.left = ev.clientX + "px"; el.style.top = ev.clientY + "px"; };
+  move(e);
+  const finish = ev => {
+    detach(el, move, finish, cancel);
+    el.classList.remove("dragging");
+    dragging = false;
+    const drop = hitTest(ev.clientX, ev.clientY); // card index, null (tray), or undefined (revert)
+    if (drop === undefined) revert();
+    else { state.pawns[i] = drop; placePawn(el, i, ev); postPawn(i, drop); } // optimistic, then confirm with the server
+    syncReveal();
+  };
+  const cancel = () => {
+    detach(el, move, finish, cancel);
+    el.classList.remove("dragging");
+    dragging = false;
+    revert();
+  };
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerup", finish);
+  el.addEventListener("pointercancel", cancel);
+}
+
+function detach(el, move, up, cancel) {
+  el.removeEventListener("pointermove", move);
+  el.removeEventListener("pointerup", up);
+  el.removeEventListener("pointercancel", cancel);
+}
+
+function hitTest(x, y) {
+  for (const c of document.querySelectorAll("#grid .card")) {
+    const r = c.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return +c.dataset.i;
+  }
+  const tray = $("#tray");
+  if (tray) {
+    const r = tray.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return null;
+  }
+  return undefined;
+}
+
+function placePawn(el, i, ev) {
+  const p = state.pawns[i];
+  if (p === null || p === undefined) {
+    el.classList.remove("placed");
+    el.style.left = ""; el.style.top = "";
+    const tray = $("#tray"); if (tray) tray.appendChild(el);
+  } else {
+    // floats exactly over the image: absolute inside main, anchored to its scrollable content
+    const main = $("#main");
+    if (ev) { // drop point -> main content coordinates, centered on the pawn
+      // during the drag .dragging centers the pawn on the cursor (translate(-50%,-50%));
+      // place it centered on the release point too, or it jumps by half its size on pointer-up
+      const r = main.getBoundingClientRect();
+      el.style.left = (ev.clientX - r.left + main.scrollLeft - el.offsetWidth / 2) + "px";
+      el.style.top = (ev.clientY - r.top + main.scrollTop - el.offsetHeight / 2) + "px";
+    }
+    el.classList.add("placed");
+    main.appendChild(el);
+  }
+}
+
+function clearVerdict(el) {
+  for (const b of el.querySelectorAll(".verdict")) b.remove();
+}
+
+function syncReveal() {
+  const b = $("#reveal");
+  if (b) b.disabled = !state.pawns.length || !state.pawns.every(p => p !== null);
+}
+
+/* ---------- phases ---------- */
+
+function renderSetup() {
+  const main = $("#main"); main.innerHTML = "";
+  const box = document.createElement("div"); box.className = "setup";
+  const h = document.createElement("h2"); h.textContent = "How many players?";
+  box.appendChild(h);
+  const counts = document.createElement("div"); counts.className = "counts";
+  for (let n = 1; n <= 8; n++) {
+    const b = document.createElement("button");
+    const dot = document.createElement("span"); dot.className = "dot";
+    dot.style.background = PALETTE[(n - 1) % PALETTE.length];
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode(n));
+    b.addEventListener("click", () => startGame(n));
+    counts.appendChild(b);
+  }
+  box.appendChild(counts);
+  const note = document.createElement("p"); note.className = "dim";
+  note.textContent = "Pawns are numbered 1\u20138. The storyteller\u2019s secret image appears on the phone (open /secret there); everyone else guesses by dragging their pawn onto an image.";
+  box.appendChild(note);
+  main.appendChild(box);
+}
+
+function startGame(n) {
+  // the server is the authority: it picks the round's target image and resets the pawns
+  postJSON("/api/start", { count: n }).then(ok => { if (ok) tick(); });
+}
+
+function buildGrid() {
+  const round = state.rounds[state.idx];
+  const grid = document.createElement("div"); grid.className = "grid"; grid.id = "grid";
+  round.images.forEach((src, i) => {
+    const card = document.createElement("div"); card.className = "card"; card.dataset.i = i;
+    const img = document.createElement("img"); img.src = src; img.alt = "card " + (i + 1);
+    card.appendChild(img);
+    grid.appendChild(card);
+  });
+  return grid;
+}
+
+function renderSecret() {
+  // NEUTRAL on purpose: the tablet must never show the secret image — it lives on the phone (/secret)
+  const main = $("#main"); main.innerHTML = "";
+  const bar = document.createElement("div"); bar.className = "phasebar";
+  const who = state.count ? "Player " + ((state.idx % state.count) + 1) : "the storyteller";
+  const sp = document.createElement("span"); sp.className = "who";
+  sp.innerHTML = "<b>" + who + "</b> is the storyteller \u2014 the secret image is on the phone. Describe out loud.";
+  bar.appendChild(sp);
+  main.appendChild(bar);
+  const sec = document.createElement("div"); sec.className = "secret";
+  const hint = document.createElement("p"); hint.className = "dim";
+  hint.style.textAlign = "center"; hint.style.maxWidth = "30em";
+  hint.textContent = "Eyes off this screen! The storyteller taps \u201cdone\u201d on the phone when the description is finished \u2014 the pack then appears here for everyone to guess.";
+  sec.appendChild(hint);
+  main.appendChild(sec);
+}
+
+function renderGuess() {
+  const main = $("#main"); main.innerHTML = "";
+  const bar = document.createElement("div"); bar.className = "phasebar";
+  const hint = document.createElement("span"); hint.className = "who dim";
+  hint.textContent = "Which image was described? Drag your pawn onto it.";
+  bar.appendChild(hint);
+  const spacer = document.createElement("span"); spacer.className = "spacer"; bar.appendChild(spacer);
+  const rev = document.createElement("button"); rev.id = "reveal"; rev.className = "primary"; rev.textContent = "reveal \u2192";
+  rev.addEventListener("click", () => { postJSON("/api/reveal").then(ok => { if (ok) tick(); }); });
+  bar.appendChild(rev);
+  main.appendChild(bar);
+  main.appendChild(buildGrid());
+  const tray = document.createElement("div"); tray.id = "tray";
+  const label = document.createElement("span"); label.className = "label"; label.textContent = "pawns:";
+  tray.appendChild(label);
+  main.appendChild(tray);
+  for (const el of pawnEls) { el.classList.remove("ok", "no", "placed"); el.style.left = ""; el.style.top = ""; clearVerdict(el); tray.appendChild(el); } // no reveal verdicts leak into the guess phase
+  syncReveal();
+}
+
+function renderReveal() {
+  const round = state.rounds[state.idx];
+  const main = $("#main"); main.innerHTML = "";
+  const bar = document.createElement("div"); bar.className = "phasebar";
+  const hits = state.pawns.filter(p => p === state.target).length;
+  const info = document.createElement("span"); info.className = "who";
+  info.innerHTML = "<b>" + hits + "/" + state.count + "</b> pawns found the described image.";
+  bar.appendChild(info);
+  const spacer = document.createElement("span"); spacer.className = "spacer"; bar.appendChild(spacer);
+  const nxt = document.createElement("button"); nxt.className = "primary"; nxt.textContent = "next round \u2192";
+  nxt.addEventListener("click", () => { postJSON("/api/next").then(ok => { if (ok) tick(); }); });
+  bar.appendChild(nxt);
+  main.appendChild(bar);
+  const grid = buildGrid();
+  grid.children[state.target].classList.add("target");
+  const pick = document.createElement("div"); pick.className = "pick"; pick.textContent = "\u2605 THE ONE";
+  grid.children[state.target].appendChild(pick);
+  for (let i = 0; i < grid.children.length; i++) {
+    if (i !== state.target) grid.children[i].classList.add("muted"); // dim wrong cards: contrast carries the meaning, not hue
+  }
+  main.appendChild(grid);
+  for (let i = 0; i < pawnEls.length; i++) {
+    const el = pawnEls[i];
+    el.classList.remove("ok", "no"); clearVerdict(el);
+    const ok = state.pawns[i] === state.target;
+    el.classList.toggle("ok", ok);
+    el.classList.toggle("no", !ok);
+    const badge = document.createElement("div"); badge.className = "verdict";
+    badge.textContent = ok ? "\u2713" : "\u2717";
+    el.appendChild(badge);
+    placePawn(el, i);
+  }
+  if (round.prompt) {
+    const seed = document.createElement("p"); seed.className = "seed"; seed.textContent = "prompt: " + round.prompt;
+    main.appendChild(seed);
+  }
+}
+
+function renderEmpty() {
+  const main = $("#main"); main.innerHTML = "";
+  const d = document.createElement("div"); d.className = "empty";
+  d.innerHTML = "<p class=\"dim\">No rounds yet. Hit \u201cfresh round\u201d to generate one, or run the pipeline offline.</p>";
+  main.appendChild(d);
+}
+
+function updateChrome() {
+  $("#nav").textContent = state.rounds.length && state.phase !== "setup"
+    ? "round " + ((state.idx % state.rounds.length) + 1) + "/" + state.rounds.length : "";
+  $("#fresh").disabled = state.fresh.status === "generating";
+  $("#fresh").textContent = state.fresh.status === "generating" ? "generating\u2026" : "fresh round";
+  $("#newgame").style.display = state.phase === "setup" ? "none" : "";
+}
+
+function render() {
+  updateChrome();
+  if (state.phase === "setup") { renderSetup(); return; }
+  if (!state.rounds.length) { renderEmpty(); return; }
+  if (state.phase === "secret") renderSecret();
+  else if (state.phase === "guess") renderGuess();
+  else renderReveal();
+}
+
+/* ---------- chrome ---------- */
+
+$("#newgame").addEventListener("click", () => { state.phase = "setup"; state.pawns = []; pawnEls = []; render(); });
+$("#fresh").addEventListener("click", async () => {
+  if (await postJSON("/api/fresh")) tick();
+});
+
+/* The server owns the phase machine; the page just mirrors it. Poll /api/state
+   and only re-render when the JSON actually changed (e-ink friendly: no DOM
+   churn, no battery drain). 409s surface as a toast; the loop never dies. */
+function postPawn(i, card) {
+  postJSON("/api/pawn", { i: i, card: card });
+}
+
+async function postJSON(url, body) {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    if (r.ok) return true;
+    let msg = "HTTP " + r.status;
+    try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (_) {}
+    toast("server: " + msg);
+    return false;
+  } catch (_) { toast("server unreachable"); return false; }
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/state");
+    if (!r.ok) return; // don't toast-spam while the server is down; the loop retries
+    const s = await r.json();
+    const key = JSON.stringify([s.phase, s.idx, s.count, s.target, s.pawns, s.fresh && s.fresh.status, s.fresh && s.fresh.id]);
+    if (key !== lastStateKey) { lastStateKey = key; applyState(s); }
+  } catch (_) { /* offline; the loop retries */ }
+}
+
+function applyState(s) {
+  const prevPhase = state.phase;
+  state.phase = s.phase || "setup";
+  state.idx = typeof s.idx === "number" ? s.idx : 0;
+  state.count = s.count || 0;
+  state.target = s.target === undefined ? null : s.target;
+  state.pawns = Array.isArray(s.pawns) ? s.pawns : [];
+  state.fresh = s.fresh || { status: "idle" };
+  if (pawnEls.length !== state.count) {
+    pawnEls = [];
+    for (let i = 0; i < state.count; i++) pawnEls.push(makePawn(i));
+  }
+  if (prevPhase === "reveal" && state.phase === "secret" && state.idx === 0) toast("back to the start of the pack");
+  updateChrome();
+  if (!booted) { booted = true; render(); return; }
+  if (dragging) return; // let the drop finish first; the next tick applies it
+  if (state.phase !== prevPhase) render();
+  else if (state.phase === "guess") syncReveal(); // same phase: no grid rebuild, just the button gating
+}
+
+async function fetchManifest() {
+  try {
+    const m = await (await fetch("/api/manifest")).json();
+    if (m.rounds.length > state.rounds.length) toast("fresh round ready");
+    state.rounds = m.rounds;
+  } catch (_) { /* offline; retried by the poll loop */ }
+}
+
+async function pollLoop() {
+  for (;;) {
+    await tick();
+    // fetch the manifest while a fresh round is generating, and once more when it lands
+    const fg = state.fresh.status === "generating";
+    if (fg || (freshWasGenerating && !fg)) await fetchManifest();
+    freshWasGenerating = fg;
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
+
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+
+(async function boot() {
+  await fetchManifest();
+  await tick();
+  if (!booted) { booted = true; render(); }
+  pollLoop();
+})();
+</script>
+</body>
+</html>

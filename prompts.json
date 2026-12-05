@@ -1,0 +1,52 @@
+[
+  {
+    "id": "door_meadow",
+    "core": "a single freestanding door standing open in a misty meadow, no walls attached to it",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "whale_sky",
+    "core": "a huge whale drifting slowly through the sky above a village of tiny houses",
+    "style": "ink and watercolor storybook illustration, loose brushwork, muted dusk palette"
+  },
+  {
+    "id": "ink_boat",
+    "core": "a tiny paper boat carrying a small traveler across a sea of spilled black ink",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "clockwork_bird",
+    "core": "a clockwork bird nesting in a pair of deer antlers",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "bath_staircase",
+    "core": "a spiral staircase rising out of a clawfoot bathtub into a small private rain cloud",
+    "style": "whimsical storybook illustration, gouache, soft edges, warm twilight palette"
+  },
+  {
+    "id": "hand_lanterns",
+    "core": "a forest of hands rising from the soil, each holding a small lit lantern",
+    "style": "folk-tale illustration, grainy texture, muted palette, dreamlike vignette composition"
+  },
+  {
+    "id": "kite_lighthouse",
+    "core": "a lighthouse on a rock whose lamp is a single glowing kite",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "book_train",
+    "core": "a train built from stacked books crossing a bridge made of yarn",
+    "style": "cut-paper collage illustration, warm pastel palette, grainy texture, naive shapes"
+  },
+  {
+    "id": "mask_mountain",
+    "core": "a face mask whose lower half becomes a mountain ridge under one small cloud",
+    "style": "minimalist surreal illustration, flat shapes, limited palette, quiet ambiguous mood"
+  },
+  {
+    "id": "umbrella_storm",
+    "core": "a single umbrella sheltering a small captive thunderstorm",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  }
+]

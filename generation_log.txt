@@ -1,0 +1,90 @@
+[13:40:12] ok   door_meadow v1 seed=101 in 43.7s (1/40)
+[13:40:58] ok   door_meadow v2 seed=202 in 43.7s (2/40)
+[13:41:44] ok   door_meadow v3 seed=303 in 43.7s (3/40)
+[13:42:30] ok   door_meadow v4 seed=404 in 43.8s (4/40)
+[13:43:15] ok   whale_sky v1 seed=101 in 43.7s (5/40)
+[13:43:58] ok   whale_sky v2 seed=202 in 40.4s (6/40)
+[13:44:41] ok   whale_sky v3 seed=303 in 40.7s (7/40)
+[13:45:26] ok   whale_sky v4 seed=404 in 43.7s (8/40)
+[13:46:09] ok   ink_boat v1 seed=101 in 40.6s (9/40)
+[13:46:52] ok   ink_boat v2 seed=202 in 40.6s (10/40)
+[13:47:34] ok   ink_boat v3 seed=303 in 40.5s (11/40)
+[13:48:17] ok   ink_boat v4 seed=404 in 40.6s (12/40)
+[13:49:00] ok   clockwork_bird v1 seed=101 in 40.6s (13/40)
+[13:49:42] ok   clockwork_bird v2 seed=202 in 40.6s (14/40)
+[13:50:25] ok   clockwork_bird v3 seed=303 in 40.5s (15/40)
+[13:51:07] ok   clockwork_bird v4 seed=404 in 40.5s (16/40)
+[13:51:50] ok   bath_staircase v1 seed=101 in 40.6s (17/40)
+[13:52:33] ok   bath_staircase v2 seed=202 in 40.6s (18/40)
+[13:53:15] ok   bath_staircase v3 seed=303 in 40.6s (19/40)
+[13:53:58] ok   bath_staircase v4 seed=404 in 40.5s (20/40)
+[13:54:40] ok   hand_lanterns v1 seed=101 in 40.6s (21/40)
+[13:55:23] ok   hand_lanterns v2 seed=202 in 40.5s (22/40)
+[13:56:06] ok   hand_lanterns v3 seed=303 in 40.6s (23/40)
+[13:56:48] ok   hand_lanterns v4 seed=404 in 40.5s (24/40)
+[13:57:31] ok   kite_lighthouse v1 seed=101 in 40.5s (25/40)
+[13:58:14] ok   kite_lighthouse v2 seed=202 in 40.7s (26/40)
+[13:58:56] ok   kite_lighthouse v3 seed=303 in 40.6s (27/40)
+[13:59:39] ok   kite_lighthouse v4 seed=404 in 40.6s (28/40)
+[14:00:21] ok   book_train v1 seed=101 in 40.5s (29/40)
+[14:01:07] ok   book_train v2 seed=202 in 43.4s (30/40)
+[14:02:05] ok   book_train v3 seed=303 in 55.6s (31/40)
+[14:02:59] ok   book_train v4 seed=404 in 52.6s (32/40)
+[14:03:45] ok   mask_mountain v1 seed=101 in 43.6s (33/40)
+[14:04:31] ok   mask_mountain v2 seed=202 in 43.7s (34/40)
+[14:05:13] ok   mask_mountain v3 seed=303 in 40.5s (35/40)
+[14:05:56] ok   mask_mountain v4 seed=404 in 40.5s (36/40)
+[14:06:38] ok   umbrella_storm v1 seed=101 in 40.5s (37/40)
+[14:07:21] ok   umbrella_storm v2 seed=202 in 40.5s (38/40)
+[14:08:03] ok   umbrella_storm v3 seed=303 in 40.5s (39/40)
+[14:08:46] ok   umbrella_storm v4 seed=404 in 40.5s (40/40)
+[14:08:46] batch finished: 40/40 images
+[14:21:05] ok   door_meadow_tweak v1 seed=101 in 43.6s (1/16)
+[14:21:51] ok   door_meadow_tweak v2 seed=202 in 43.7s (2/16)
+[14:22:37] ok   door_meadow_tweak v3 seed=303 in 43.7s (3/16)
+[14:23:23] ok   door_meadow_tweak v4 seed=404 in 43.5s (4/16)
+[14:24:08] ok   kite_lighthouse_tweak v1 seed=101 in 43.7s (5/16)
+[14:24:54] ok   kite_lighthouse_tweak v2 seed=202 in 43.7s (6/16)
+[14:25:46] ok   kite_lighthouse_tweak v3 seed=303 in 49.6s (7/16)
+[14:26:31] ok   kite_lighthouse_tweak v4 seed=404 in 43.7s (8/16)
+[14:27:17] ok   mask_mountain_tweak v1 seed=101 in 43.7s (9/16)
+[14:28:03] ok   mask_mountain_tweak v2 seed=202 in 43.8s (10/16)
+[14:28:49] ok   mask_mountain_tweak v3 seed=303 in 43.7s (11/16)
+[14:29:35] ok   mask_mountain_tweak v4 seed=404 in 43.7s (12/16)
+[14:30:29] ok   book_train_tweak v1 seed=101 in 52.7s (13/16)
+[14:31:15] ok   book_train_tweak v2 seed=202 in 43.6s (14/16)
+[14:31:58] ok   book_train_tweak v3 seed=303 in 40.7s (15/16)
+[14:32:43] ok   book_train_tweak v4 seed=404 in 43.6s (16/16)
+[14:32:43] batch finished: 16/16 images
+[14:57:19] skip kite_lighthouse_tweak v1 (exists)
+[14:57:19] skip kite_lighthouse_tweak v2 (exists)
+[14:57:19] skip kite_lighthouse_tweak v3 (exists)
+[14:57:19] skip kite_lighthouse_tweak v4 (exists)
+[14:57:19] batch finished: 4/4 images
+[15:03:32] ok   fresh_20261205_150249 v1 seed=101 in 40.6s (1/4)
+[15:04:15] ok   fresh_20261205_150249 v2 seed=202 in 40.5s (2/4)
+[15:04:57] ok   fresh_20261205_150249 v3 seed=303 in 40.4s (3/4)
+[15:05:40] ok   fresh_20261205_150249 v4 seed=404 in 40.5s (4/4)
+[15:05:40] batch finished: 4/4 images
+[15:09:11] ok   fresh_20261205_150828 v1 seed=101 in 40.6s (1/4)
+[15:09:54] ok   fresh_20261205_150828 v2 seed=202 in 40.6s (2/4)
+[15:10:36] ok   fresh_20261205_150828 v3 seed=303 in 40.6s (3/4)
+[15:11:19] ok   fresh_20261205_150828 v4 seed=404 in 40.5s (4/4)
+[15:11:19] batch finished: 4/4 images
+[15:32:25] FAIL fresh_20261205_153208 v1 seed=1614576266 status=failed err=InductorError: CalledProcessError: Command '['C:\\_play\\thenoise\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\lib\\llvm\\bin\\clang-cl.exe', '\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpnxvdjj1d\\hip_utils.c', '/nologo', '/O2', '/LD', '/wd4819', '/std:c11', '/IC:\\_play\\thenoise\\.venv\\Lib\\site-packages\\triton\\backends\\amd\\include', '/I\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbqdd9bhe', '/IC:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\Include', '/Fo\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbqdd9bhe\\hip_utils.cp313-win_amd64.obj', '/link', '/LIBPATH:C:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\libs', 'python313.lib', '/OUT:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbqdd9bhe\\hip_utils.cp313-win_amd64.pyd', '/IMPLIB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbqdd9bhe\\hip_utils.cp313-win_amd64.lib', '/PDB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbqdd9bhe\\hip_utils.cp313-win_amd64.pdb']' returned non-zero exit status 1.
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[15:32:29] FAIL fresh_20261205_153208 v2 seed=205399166 status=failed err=InductorError: CalledProcessError: Command '['C:\\_play\\thenoise\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\lib\\llvm\\bin\\clang-cl.exe', '\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpyluud8k4\\hip_utils.c', '/nologo', '/O2', '/LD', '/wd4819', '/std:c11', '/IC:\\_play\\thenoise\\.venv\\Lib\\site-packages\\triton\\backends\\amd\\include', '/I\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpdnsvx19_', '/IC:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\Include', '/Fo\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpdnsvx19_\\hip_utils.cp313-win_amd64.obj', '/link', '/LIBPATH:C:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\libs', 'python313.lib', '/OUT:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpdnsvx19_\\hip_utils.cp313-win_amd64.pyd', '/IMPLIB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpdnsvx19_\\hip_utils.cp313-win_amd64.lib', '/PDB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpdnsvx19_\\hip_utils.cp313-win_amd64.pdb']' returned non-zero exit status 1.
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[15:32:33] FAIL fresh_20261205_153208 v3 seed=1167474813 status=failed err=InductorError: CalledProcessError: Command '['C:\\_play\\thenoise\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\lib\\llvm\\bin\\clang-cl.exe', '\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpbtf_v5kz\\hip_utils.c', '/nologo', '/O2', '/LD', '/wd4819', '/std:c11', '/IC:\\_play\\thenoise\\.venv\\Lib\\site-packages\\triton\\backends\\amd\\include', '/I\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmph2p2ijm0', '/IC:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\Include', '/Fo\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmph2p2ijm0\\hip_utils.cp313-win_amd64.obj', '/link', '/LIBPATH:C:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\libs', 'python313.lib', '/OUT:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmph2p2ijm0\\hip_utils.cp313-win_amd64.pyd', '/IMPLIB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmph2p2ijm0\\hip_utils.cp313-win_amd64.lib', '/PDB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmph2p2ijm0\\hip_utils.cp313-win_amd64.pdb']' returned non-zero exit status 1.
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[15:32:37] FAIL fresh_20261205_153208 v4 seed=912099501 status=failed err=InductorError: CalledProcessError: Command '['C:\\_play\\thenoise\\.venv\\Lib\\site-packages\\_rocm_sdk_core\\lib\\llvm\\bin\\clang-cl.exe', '\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpwq4i057h\\hip_utils.c', '/nologo', '/O2', '/LD', '/wd4819', '/std:c11', '/IC:\\_play\\thenoise\\.venv\\Lib\\site-packages\\triton\\backends\\amd\\include', '/I\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpr62_mdm8', '/IC:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\Include', '/Fo\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpr62_mdm8\\hip_utils.cp313-win_amd64.obj', '/link', '/LIBPATH:C:\\Users\\michou\\AppData\\Roaming\\uv\\python\\cpython-3.13-windows-x86_64-none\\libs', 'python313.lib', '/OUT:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpr62_mdm8\\hip_utils.cp313-win_amd64.pyd', '/IMPLIB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpr62_mdm8\\hip_utils.cp313-win_amd64.lib', '/PDB:\\\\?\\C:\\Users\\michou\\AppData\\Local\\Temp\\tmpr62_mdm8\\hip_utils.cp313-win_amd64.pdb']' returned non-zero exit status 1.
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+[15:32:37] batch finished: 0/4 images

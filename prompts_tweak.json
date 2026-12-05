@@ -1,0 +1,22 @@
+[
+  {
+    "id": "door_meadow_tweak",
+    "core": "a freestanding door standing open in a windy meadow, a few loose pages of letters flying out of it, seen from a low odd angle",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "kite_lighthouse_tweak",
+    "core": "a lighthouse on a rock in a stormy sea, a single glowing kite tangled in its gallery railing, viewed from far out on the water",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "mask_mountain_tweak",
+    "core": "a crowd of face masks floating at different heights, one of them becoming a mountain ridge under a single small cloud",
+    "style": "minimalist surreal illustration, flat shapes, limited palette, quiet ambiguous mood"
+  },
+  {
+    "id": "book_train_tweak",
+    "core": "a toy train built from stacked books crossing a yarn bridge, seen from three-quarter view with the sky taking most of the frame",
+    "style": "cut-paper collage illustration, warm pastel palette, grainy texture, naive shapes"
+  }
+]
