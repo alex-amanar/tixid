@@ -43,22 +43,30 @@
   .pawn svg { width:100%; height:100%; display:block; pointer-events:none; }
   .pawn.placed { position:absolute; z-index:5; filter:drop-shadow(0 2px 3px #0009); }
   .pawn.dragging { position:fixed; z-index:99; pointer-events:none; transform:translate(-50%,-50%) scale(1.15); cursor:grabbing; }
-  .pawn.ok { outline:4px solid #fff; box-shadow:0 0 0 3px #000, 0 2px 8px #0009; }
-  .pawn.no { outline:3px solid var(--bad); }
+  /* reveal emphasis: only the correct pawns glow — drop-shadow follows the
+     silhouette itself, no rectangular box; the sitting-out storyteller pawn
+     is dimmed, never marked */
+  .pawn.ok { filter:drop-shadow(0 2px 3px #0009) drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px var(--gold)); }
+  /* reveal pop — the file's only animation, deliberately step-based:
+     e-paper panels refresh in discrete jumps, so smooth tweens ghost. steps(1, end)
+     turns each 1.2s pop into 3 static frames (scale 1 -> 1.5 -> 1), each held for
+     exactly 1/3 of the duration; the last frame is scale(1), i.e. the normal static
+     state, so no fill-mode is needed. .pawn.ok only exists during reveal: plays 7
+     times, then rests at the normal state. No prefers-reduced-motion guard on
+     purpose: the e-paper tablet reports reduce, which would kill the pop entirely. */
+  .pawn.ok { animation: pawn-ok-pop 1.2s steps(1, end) 7; }
+  @keyframes pawn-ok-pop {
+    0%, 100% { transform: scale(1); }
+    33.333% { transform: scale(1.5); }
+    66.666% { transform: scale(1); }
+  }
   .pawn.no svg { filter:grayscale(1) brightness(.7); }
-  /* verdict badges: solid high-contrast blocks, legible in grayscale by shape + weight */
-  .pawn .verdict { position:absolute; top:-12px; right:-12px; z-index:6; pointer-events:none;
-                    min-width:36px; height:36px; padding:0 5px; display:flex; align-items:center; justify-content:center;
-                    font-size:26px; font-weight:900; line-height:1; border-radius:8px; }
-  .pawn.ok .verdict { background:#fff; color:#000; border:3px solid #000; }
-  .pawn.no .verdict { background:#000; color:#fff; border:3px solid #fff; }
+  .pawn.out { opacity:.35; cursor:default; }
+  /* during the description phase the tray is visible but locked: pawns shown, not playable */
+  .pawn.locked { opacity:.35; cursor:default; }
   #tray { display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-height:calc(var(--pawn) + 20px);
           padding:10px 12px; background:var(--card); border:1px dashed #3a3540; border-radius:12px; }
   #tray .label { color:var(--dim); font-size:14px; margin-right:4px; }
-
-  /* secret (storyteller) phase */
-  .secret { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
-  .secret img { max-width:min(92vw, 70dvh); max-height:70dvh; border-radius:14px; border:3px solid var(--gold); box-shadow:0 10px 44px #000b; }
 
   /* setup */
   .setup { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; }
@@ -68,7 +76,6 @@
   .dot { width:16px; height:16px; border-radius:50%; box-shadow:inset 0 -3px 0 #0002; }
   .empty { flex:1; display:flex; align-items:center; justify-content:center; text-align:center; }
   .toast { position:fixed; bottom:18px; right:18px; background:var(--gold); color:#17151a; padding:10px 16px; border-radius:8px; font-weight:600; z-index:200; }
-  .seed { color:var(--dim); font-size:13px; }
 </style>
 </head>
 <body>
@@ -79,9 +86,11 @@
     <span class="spacer"></span>
     <button id="newgame" title="back to setup">new game</button>
     <button id="fresh" class="primary">fresh round</button>
+    <button id="langbtn" title="language">RO</button>
   </header>
   <main id="main"></main>
 </div>
+<script src="/strings.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -98,20 +107,31 @@ let freshWasGenerating = false;
 /* ---------- pawns ---------- */
 
 /* Classic chess-pawn silhouette (orb head, thin collar, flaring body, base plinth):
-   one closed path, symmetric about x=50 in a 0 0 100 100 viewBox. Fill only, no strokes.
-   Right half authored top-to-bottom; left half is the exact mirror (x -> 100 - x). */
+   one closed path, symmetric about x=50 in a 0 0 100 100 viewBox (the svg's viewBox
+   adds a -10 margin so the outline strokes never clip). Right half authored
+   top-to-bottom; left half is the exact mirror (x -> 100 - x). */
 const PAWN_PATH = "M50 4 C58 4 64 8 64 17 C64 25 55 26 55 30 C55 34 59 36 59 40 C59 54 62 68 71 78 C74 81 78 83 78 87 L78 96 L22 96 L22 87 C22 83 26 81 29 78 C38 68 41 54 41 40 C41 36 45 34 45 30 C45 26 36 25 36 17 C36 8 42 4 50 4 Z";
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+function storytellerIdx() { return state.count ? state.idx % state.count : -1; }
+
+function pawnLayer(svg, attrs) {
+  const p = document.createElementNS(SVG_NS, "path");
+  p.setAttribute("d", PAWN_PATH);
+  for (const k in attrs) p.setAttribute(k, attrs[k]);
+  svg.appendChild(p);
+}
 
 function makePawn(i) {
   const el = document.createElement("div");
   el.className = "pawn";
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", PAWN_PATH);
-  path.setAttribute("fill", PALETTE[i % PALETTE.length]);
-  svg.appendChild(path);
+  svg.setAttribute("viewBox", "-10 -10 120 120");
+  // two-tone outline keeps the token visible on dark AND light backgrounds:
+  // black outer band, white inner band, palette fill on top
+  pawnLayer(svg, { fill: "none", stroke: "#000", "stroke-width": "20", "stroke-linejoin": "round" });
+  pawnLayer(svg, { fill: "none", stroke: "#fff", "stroke-width": "10", "stroke-linejoin": "round" });
+  pawnLayer(svg, { fill: PALETTE[i % PALETTE.length] });
   const num = document.createElementNS(SVG_NS, "text");
   num.setAttribute("x", "50");
   num.setAttribute("y", "84"); // sits on the base plinth / flared body, the widest solid part
@@ -128,7 +148,7 @@ function makePawn(i) {
 }
 
 function dragPawn(e, el, i) {
-  if (state.phase === "reveal") return; // frozen after reveal
+  if (state.phase !== "guess" || i === storytellerIdx()) return; // only guessers may drag, and only in the guess phase; the storyteller's pawn sits out
   e.preventDefault();
   dragging = true; // suppress poll re-renders mid-drag; the next tick applies them
   try { el.setPointerCapture(e.pointerId); } catch (_) {}
@@ -202,13 +222,10 @@ function placePawn(el, i, ev) {
   }
 }
 
-function clearVerdict(el) {
-  for (const b of el.querySelectorAll(".verdict")) b.remove();
-}
-
 function syncReveal() {
   const b = $("#reveal");
-  if (b) b.disabled = !state.pawns.length || !state.pawns.every(p => p !== null);
+  const st = storytellerIdx();
+  if (b) b.disabled = !state.pawns.length || !state.pawns.every((p, i) => i === st || p !== null);
 }
 
 /* ---------- phases ---------- */
@@ -216,10 +233,10 @@ function syncReveal() {
 function renderSetup() {
   const main = $("#main"); main.innerHTML = "";
   const box = document.createElement("div"); box.className = "setup";
-  const h = document.createElement("h2"); h.textContent = "How many players?";
+  const h = document.createElement("h2"); h.textContent = T("setup.howMany");
   box.appendChild(h);
   const counts = document.createElement("div"); counts.className = "counts";
-  for (let n = 1; n <= 8; n++) {
+  for (let n = 2; n <= 8; n++) { // 1 player would mean zero guessers (count - 1)
     const b = document.createElement("button");
     const dot = document.createElement("span"); dot.className = "dot";
     dot.style.background = PALETTE[(n - 1) % PALETTE.length];
@@ -230,7 +247,7 @@ function renderSetup() {
   }
   box.appendChild(counts);
   const note = document.createElement("p"); note.className = "dim";
-  note.textContent = "Pawns are numbered 1\u20138. The storyteller\u2019s secret image appears on the phone (open /secret there); everyone else guesses by dragging their pawn onto an image.";
+  note.textContent = T("setup.note");
   box.appendChild(note);
   main.appendChild(box);
 }
@@ -245,102 +262,111 @@ function buildGrid() {
   const grid = document.createElement("div"); grid.className = "grid"; grid.id = "grid";
   round.images.forEach((src, i) => {
     const card = document.createElement("div"); card.className = "card"; card.dataset.i = i;
-    const img = document.createElement("img"); img.src = src; img.alt = "card " + (i + 1);
+    const img = document.createElement("img"); img.src = src; img.alt = T("phase.cardAlt", { n: i + 1 });
     card.appendChild(img);
     grid.appendChild(card);
   });
   return grid;
 }
 
+/* The pawn tray is present in every in-game phase (secret/guess/reveal) so the
+   tokens never blink out of existence; only the guess phase makes them playable. */
+function buildTray() {
+  const tray = document.createElement("div"); tray.id = "tray";
+  const label = document.createElement("span"); label.className = "label"; label.textContent = T("phase.pawnsLabel");
+  tray.appendChild(label);
+  $("#main").appendChild(tray);
+  return tray;
+}
+
 function renderSecret() {
-  // NEUTRAL on purpose: the tablet must never show the secret image — it lives on the phone (/secret)
+  // The pack is on the tablet from the start (guessers see all four anyway);
+  // the tray is visible too, but the pawns sit locked until the clue lands,
+  // so voting can't start before the description.
+  // The secret image itself lives on the phone (/secret) — never here.
   const main = $("#main"); main.innerHTML = "";
   const bar = document.createElement("div"); bar.className = "phasebar";
-  const who = state.count ? "Player " + ((state.idx % state.count) + 1) : "the storyteller";
+  const who = state.count ? T("phase.player", { n: (state.idx % state.count) + 1 }) : T("phase.storyteller");
   const sp = document.createElement("span"); sp.className = "who";
-  sp.innerHTML = "<b>" + who + "</b> is the storyteller \u2014 the secret image is on the phone. Describe out loud.";
+  sp.innerHTML = T("phase.secretBar", { who: "<b>" + who + "</b>" });
   bar.appendChild(sp);
   main.appendChild(bar);
-  const sec = document.createElement("div"); sec.className = "secret";
-  const hint = document.createElement("p"); hint.className = "dim";
-  hint.style.textAlign = "center"; hint.style.maxWidth = "30em";
-  hint.textContent = "Eyes off this screen! The storyteller taps \u201cdone\u201d on the phone when the description is finished \u2014 the pack then appears here for everyone to guess.";
-  sec.appendChild(hint);
-  main.appendChild(sec);
+  main.appendChild(buildGrid());
+  const tray = buildTray();
+  pawnEls.forEach(el => { el.classList.remove("ok", "no", "placed", "out"); el.classList.add("locked"); el.style.left = ""; el.style.top = ""; tray.appendChild(el); });
 }
 
 function renderGuess() {
   const main = $("#main"); main.innerHTML = "";
   const bar = document.createElement("div"); bar.className = "phasebar";
   const hint = document.createElement("span"); hint.className = "who dim";
-  hint.textContent = "Which image was described? Drag your pawn onto it.";
+  hint.textContent = T("phase.guessHint");
   bar.appendChild(hint);
   const spacer = document.createElement("span"); spacer.className = "spacer"; bar.appendChild(spacer);
-  const rev = document.createElement("button"); rev.id = "reveal"; rev.className = "primary"; rev.textContent = "reveal \u2192";
+  const rev = document.createElement("button"); rev.id = "reveal"; rev.className = "primary"; rev.textContent = T("phase.revealBtn");
   rev.addEventListener("click", () => { postJSON("/api/reveal").then(ok => { if (ok) tick(); }); });
   bar.appendChild(rev);
   main.appendChild(bar);
   main.appendChild(buildGrid());
-  const tray = document.createElement("div"); tray.id = "tray";
-  const label = document.createElement("span"); label.className = "label"; label.textContent = "pawns:";
-  tray.appendChild(label);
-  main.appendChild(tray);
-  for (const el of pawnEls) { el.classList.remove("ok", "no", "placed"); el.style.left = ""; el.style.top = ""; clearVerdict(el); tray.appendChild(el); } // no reveal verdicts leak into the guess phase
+  const tray = buildTray();
+  const st = storytellerIdx();
+  pawnEls.forEach((el, i) => { el.classList.remove("ok", "no", "placed", "locked"); el.classList.toggle("out", i === st); el.style.left = ""; el.style.top = ""; tray.appendChild(el); }); // no reveal marks leak into the guess phase; the storyteller's pawn sits out dimmed
   syncReveal();
 }
 
 function renderReveal() {
-  const round = state.rounds[state.idx];
   const main = $("#main"); main.innerHTML = "";
   const bar = document.createElement("div"); bar.className = "phasebar";
-  const hits = state.pawns.filter(p => p === state.target).length;
+  const st = storytellerIdx();
+  const hits = state.pawns.filter((p, i) => i !== st && p === state.target).length;
   const info = document.createElement("span"); info.className = "who";
-  info.innerHTML = "<b>" + hits + "/" + state.count + "</b> pawns found the described image.";
+  info.innerHTML = T("phase.revealHits", { a: "<b>" + hits + "</b>", b: "<b>" + Math.max(state.count - 1, 0) + "</b>" });
   bar.appendChild(info);
   const spacer = document.createElement("span"); spacer.className = "spacer"; bar.appendChild(spacer);
-  const nxt = document.createElement("button"); nxt.className = "primary"; nxt.textContent = "next round \u2192";
+  const nxt = document.createElement("button"); nxt.className = "primary"; nxt.textContent = T("phase.nextBtn");
   nxt.addEventListener("click", () => { postJSON("/api/next").then(ok => { if (ok) tick(); }); });
   bar.appendChild(nxt);
   main.appendChild(bar);
   const grid = buildGrid();
   grid.children[state.target].classList.add("target");
-  const pick = document.createElement("div"); pick.className = "pick"; pick.textContent = "\u2605 THE ONE";
+  const pick = document.createElement("div"); pick.className = "pick"; pick.textContent = T("phase.theOne");
   grid.children[state.target].appendChild(pick);
   for (let i = 0; i < grid.children.length; i++) {
     if (i !== state.target) grid.children[i].classList.add("muted"); // dim wrong cards: contrast carries the meaning, not hue
   }
   main.appendChild(grid);
+  buildTray(); // stays visible; unplaced pawns (the sitting-out storyteller's) rest in it instead of vanishing
   for (let i = 0; i < pawnEls.length; i++) {
     const el = pawnEls[i];
-    el.classList.remove("ok", "no"); clearVerdict(el);
-    const ok = state.pawns[i] === state.target;
-    el.classList.toggle("ok", ok);
-    el.classList.toggle("no", !ok);
-    const badge = document.createElement("div"); badge.className = "verdict";
-    badge.textContent = ok ? "\u2713" : "\u2717";
-    el.appendChild(badge);
+    el.classList.remove("ok", "no", "locked");
+    el.classList.toggle("out", i === st); // the sitting-out storyteller pawn stays dimmed, unmarked
+    if (i !== st) {
+      const ok = state.pawns[i] === state.target;
+      el.classList.toggle("ok", ok);
+      el.classList.toggle("no", !ok);
+    }
     placePawn(el, i);
-  }
-  if (round.prompt) {
-    const seed = document.createElement("p"); seed.className = "seed"; seed.textContent = "prompt: " + round.prompt;
-    main.appendChild(seed);
   }
 }
 
 function renderEmpty() {
   const main = $("#main"); main.innerHTML = "";
   const d = document.createElement("div"); d.className = "empty";
-  d.innerHTML = "<p class=\"dim\">No rounds yet. Hit \u201cfresh round\u201d to generate one, or run the pipeline offline.</p>";
+  d.innerHTML = "<p class=\"dim\">" + T("empty.noRounds") + "</p>";
   main.appendChild(d);
 }
 
 function updateChrome() {
   $("#nav").textContent = state.rounds.length && state.phase !== "setup"
-    ? "round " + ((state.idx % state.rounds.length) + 1) + "/" + state.rounds.length : "";
+    ? T("nav.round", { a: (state.idx % state.rounds.length) + 1, b: state.rounds.length }) : "";
   $("#fresh").disabled = state.fresh.status === "generating";
-  $("#fresh").textContent = state.fresh.status === "generating" ? "generating\u2026" : "fresh round";
+  $("#fresh").textContent = state.fresh.status === "generating" ? T("header.generating") : T("header.freshRound");
   $("#newgame").style.display = state.phase === "setup" ? "none" : "";
+  $("#newgame").textContent = T("header.newGame");
+  $("#newgame").title = T("header.newGameTitle");
 }
+
+function updateLangBtn() { $("#langbtn").textContent = getLang() === "en" ? "RO" : "EN"; }
 
 function render() {
   updateChrome();
@@ -371,9 +397,9 @@ async function postJSON(url, body) {
     if (r.ok) return true;
     let msg = "HTTP " + r.status;
     try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (_) {}
-    toast("server: " + msg);
+    toast(T("toast.server", { msg: msg }));
     return false;
-  } catch (_) { toast("server unreachable"); return false; }
+  } catch (_) { toast(T("toast.unreachable")); return false; }
 }
 
 async function tick() {
@@ -398,7 +424,7 @@ function applyState(s) {
     pawnEls = [];
     for (let i = 0; i < state.count; i++) pawnEls.push(makePawn(i));
   }
-  if (prevPhase === "reveal" && state.phase === "secret" && state.idx === 0) toast("back to the start of the pack");
+  if (prevPhase === "reveal" && state.phase === "secret" && state.idx === 0) toast(T("toast.backToStart"));
   updateChrome();
   if (!booted) { booted = true; render(); return; }
   if (dragging) return; // let the drop finish first; the next tick applies it
@@ -409,7 +435,7 @@ function applyState(s) {
 async function fetchManifest() {
   try {
     const m = await (await fetch("/api/manifest")).json();
-    if (m.rounds.length > state.rounds.length) toast("fresh round ready");
+    if (m.rounds.length > state.rounds.length) toast(T("toast.freshReady"));
     state.rounds = m.rounds;
   } catch (_) { /* offline; retried by the poll loop */ }
 }
@@ -430,7 +456,11 @@ function toast(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
 }
 
+$("#langbtn").addEventListener("click", () => setLang(getLang() === "en" ? "ro" : "en"));
+window.addEventListener("tixid:lang", () => { updateLangBtn(); render(); });
+
 (async function boot() {
+  updateLangBtn();
   await fetchManifest();
   await tick();
   if (!booted) { booted = true; render(); }

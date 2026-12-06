@@ -50,21 +50,58 @@ def lookup_prompt(round_id):
     return ""
 
 
+# Order memoization for scan_rounds(): the pack order is shuffled ONCE per
+# server process (a restart re-randomizes it), each round's image filenames are
+# shuffled ONCE per round id, new round dirs append to the end of the remembered
+# order, and vanished rounds are dropped lazily. Stability across calls is the
+# point: the tablet grid positions, the phone's secret image, and state.target
+# must all agree. Guarded by _scan_lock; lock order is _game_lock first, then
+# _scan_lock — never the reverse.
+_scan_lock = threading.Lock()
+_pack_order = None  # list of round dir names, in the remembered (shuffled) order
+_image_order = {}  # round dir name -> its four v*.png filenames, shuffled once per round
+
+
 def scan_rounds():
+    global _pack_order
     rounds = []
     if not GEN.is_dir():
         return rounds
-    for d in sorted(GEN.iterdir(), key=lambda p: p.stat().st_mtime):
+    found = {}
+    for d in GEN.iterdir():
         if not d.is_dir():
             continue
-        imgs = sorted(d.glob("v*.png"))
-        if len(imgs) < 4:
+        names = sorted(i.name for i in d.glob("v*.png"))[:IMAGES_PER_ROUND]
+        if len(names) < 4:
             continue
+        found[d.name] = names
+    with _scan_lock:
+        present = set(found)
+        if _pack_order is None:
+            # first scan of this process: shuffle the pack order once and
+            # remember it (a server restart re-randomizes)
+            _pack_order = sorted(present)
+            random.shuffle(_pack_order)
+        else:
+            # drop vanished rounds, append new ones at the end; never reorder
+            _pack_order = [name for name in _pack_order if name in present]
+            _pack_order.extend(sorted(present - set(_pack_order)))
+        for name in _pack_order:
+            if name not in _image_order or sorted(_image_order[name]) != found[name]:
+                shuffled = list(found[name])
+                random.shuffle(shuffled)
+                _image_order[name] = shuffled
+        for name in list(_image_order):
+            if name not in found:
+                del _image_order[name]
+        order = list(_pack_order)
+    for name in order:
+        d = GEN / name
         sidecar = d / "prompt.txt"
         rounds.append({
-            "id": d.name,
-            "prompt": sidecar.read_text(encoding="utf-8") if sidecar.exists() else lookup_prompt(d.name),
-            "images": [f"/api/img?path=generated/{d.name}/{i.name}" for i in imgs[:4]],
+            "id": name,
+            "prompt": sidecar.read_text(encoding="utf-8") if sidecar.exists() else lookup_prompt(name),
+            "images": [f"/api/img?path=generated/{name}/{f}" for f in _image_order[name]],
         })
     return rounds
 
@@ -97,6 +134,11 @@ def run_fresh(round_id):
 
 def _is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _storyteller(g):
+    """Player index whose pawn sits out this round — it cycles: idx % count."""
+    return g["idx"] % g["count"] if g["count"] else -1
 
 
 def _snapshot_locked():
@@ -142,6 +184,8 @@ def _apply_game(path, body):
         i, card = body.get("i"), body.get("card")
         if not _is_int(i) or not 0 <= i < g["count"]:
             return (400, "bad pawn index")
+        if i == _storyteller(g):
+            return (409, "the storyteller's pawn does not guess")
         if card is not None and (not _is_int(card) or not 0 <= card < IMAGES_PER_ROUND):
             return (400, "bad card index")
         g["pawns"][i] = card
@@ -149,8 +193,9 @@ def _apply_game(path, body):
     if path == "/api/reveal":
         if g["phase"] != "guess":
             return (409, "not in the guess phase")
-        if any(p is None for p in g["pawns"]):
-            return (409, "every pawn must be placed first")
+        st = _storyteller(g)
+        if any(p is None for k, p in enumerate(g["pawns"]) if k != st):
+            return (409, "every guesser's pawn must be placed first")
         g["phase"] = "reveal"
         return None
     if path == "/api/next":
@@ -186,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, (WEB / "index.html").read_text(encoding="utf-8"), "text/html; charset=utf-8")
         elif url.path == "/secret":
             self._send(200, (WEB / "secret.html").read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif url.path == "/strings.js":
+            self._send(200, (WEB / "strings.js").read_text(encoding="utf-8"), "application/javascript; charset=utf-8")
         elif url.path == "/api/state":
             self._send(200, json.dumps(_snapshot()))
         elif url.path == "/api/manifest":

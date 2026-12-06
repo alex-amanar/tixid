@@ -46,6 +46,9 @@ on a phone on the same network; if the phone can't connect, allow Python
 through the Windows firewall. Game state (phase, round, target, pawns) lives
 server-side; a server restart returns the game to the setup screen.
 
+UI strings ship in English and Romanian (`web/strings.js`); the header /
+phone toggle switches live and the choice is remembered per device.
+
 ## Play (tablet, on the tabletop)
 
 The game was redesigned 2026-12-05 for a tablet lying on a table, played in
@@ -54,8 +57,9 @@ person around the display. Flow per round:
 0. **Setup**: the game asks how many players (1–8) and shows that many
    numbered, coloured pawns. The storyteller rotates per round.
 1. **Secret**: the game picks one of the round's 4 images at random and shows
-   it ONLY on the phone (`/secret`); the tablet stays neutral ("describe out
-   loud") so guessers never peek at the answer.
+   it ONLY on the phone (`/secret`). The tablet already shows the full pack
+   (guessers see all four eventually), but pawns only join once the
+   storyteller taps done — so voting never starts before the clue.
 2. **Describe**: the storyteller describes the image **out loud** — there is
    no text input; the words happen in the room.
 3. **Guess**: the game displays all 4 images; each player drags their pawn
@@ -77,4 +81,6 @@ person around the display. Flow per round:
 | generate_variants.py | batch generator (thenoise HTTP API) |
 | make_sheets.py | 2x2 contact sheets for review |
 | server.py | game server (stdlib) |
-| web/index.html | the whole game UI |
+| web/index.html | tablet (guessers) UI |
+| web/secret.html | phone (storyteller) UI |
+| web/strings.js | en/ro UI strings + language toggle |

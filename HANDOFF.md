@@ -14,11 +14,17 @@ guessed right. Brand-new images each time. User's forks, decided 2026-12-05:
 phone `/secret` = storyteller-only secret image — replaces pure hot-seat for
 the describe step), **pre-baked packs + a "fresh round" button**,
 **zero-score sandbox**, **tablet-on-a-tabletop UI** (voice description, pawn
-drag-guessing, player count asked at game start). Pawns are inline-SVG
-chess-pawn tokens (numbered, palette-colored), dragged free onto the artwork
-with no snap-docking; reveal emphasis is static and grayscale-safe for e-ink
-(heavy border + "★ THE ONE" badge, muted wrong cards, ✓/✗ verdict blocks on
-pawns).
+drag-guessing, player count asked at game start). Guessers = total players − 1:
+the storyteller cycles per round (`idx % count`) and that player's pawn sits out
+(dimmed, unplayable; the server rejects its moves with 409). Pawns are
+inline-SVG chess-pawn tokens (numbered, palette-colored, two-tone black/white
+outline so they read on dark and light backgrounds), dragged free onto the
+artwork with no snap-docking; reveal emphasis is e-ink-safe (heavy border +
+"★ THE ONE" badge, muted wrong cards, glow + a 7-repeat 3-frame steps() pop on
+correct pawns — the only sanctioned motion in the UI; no verdict badges). UI
+strings are localized via
+web/strings.js (en base + ro shipped, 34 keys each; EN/RO toggle persisted in
+localStorage). The generation prompt is never rendered on a play surface.
 
 ## Architecture / the split
 
@@ -46,7 +52,10 @@ button is the only runtime contact: game server shells out to
   `GET /api/img?path=generated/...`, `GET /api/state`, `POST /api/fresh`
   (409 while generating), and the phase actions `POST /api/start`,
   `/api/described`, `/api/pawn`, `/api/reveal`, `/api/next` (409 on
-  wrong-phase). Phase state (setup/secret/guess/reveal, idx, count,
+  wrong-phase). Pack order AND each pack's image order are randomized
+  server-side once per process (memoized so every page sees the same order;
+  restart re-randomizes; fresh rounds append at the end). Phase state
+  (setup/secret/guess/reveal, idx, count,
   target, pawns) is server-side under a lock; pages poll it and re-render
   only on change; a restart resets to setup.
 
