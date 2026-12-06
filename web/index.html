@@ -288,7 +288,7 @@ function renderRatingDialog() {
     stars.appendChild(b);
   }
   const note = document.createElement("input");
-  note.type = "text"; note.maxLength = 300; note.placeholder = T("rating.notePlaceholder");
+  note.type = "text"; note.maxLength = 300; note.placeholder = T("rating.notePlaceholder"); note.style.display = 'none';
   note.value = ratingNote;
   note.addEventListener("input", () => { ratingNote = note.value; });
   note.addEventListener("keydown", e => { if (e.key === "Enter") submitRating(); });
@@ -309,7 +309,7 @@ function syncRatingStars() {
     b.classList.toggle("on", on);
     b.textContent = on ? "★" : "☆"; // shape, not just color: hue washes out on the muted e-ink panel
   });
-  const s = $("#ratingsubmit"); if (s) s.disabled = ratingPick === 0;
+  const s = $("#ratingsubmit"); if (s) s.disabled = false;
 }
 
 async function submitRating() {
