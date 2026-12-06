@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# tixid runtime telemetry (append-only play data)
+eval/*.jsonl

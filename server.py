@@ -5,7 +5,9 @@ Serves the tablet page (web/index.html at /) and the phone storyteller page
 generated/, owns the game phase machine server-side, and can kick off live
 generation of a fresh round via generate_variants.py. Playthrough ratings
 (POST /api/rating) append to eval/ratings.jsonl, tagged with the prompt pack
-each round came from - the tuning signal for future pack revisions.
+each round came from - the tuning signal for future pack revisions. Every real
+user action (phase moves, ratings, fresh generation) also appends one JSON line
+to eval/game_log.jsonl and mirrors to stdout; polling endpoints stay silent.
 
 Run:  python server.py [port]     (default 8010)
 """
@@ -42,6 +44,34 @@ GAME_POSTS = ("/api/start", "/api/described", "/api/pawn", "/api/reveal", "/api/
 # a trace here for offline pack tuning.
 RATINGS = ROOT / "eval" / "ratings.jsonl"
 _ratings_lock = threading.Lock()
+
+# Game progress log: append-only JSONL, one line per real user action that moves
+# the phase machine (start / described / pawn / reveal / next), plus ratings and
+# fresh-generation milestones. Polling endpoints (/api/state, /api/manifest) and
+# page/image fetches are deliberately silent. Mirrored to stdout so a running
+# server shows the game unfold live; eval/game_log.jsonl is the durable trace.
+GAME_LOG = ROOT / "eval" / "game_log.jsonl"
+_log_lock = threading.Lock()
+
+
+def log_event(event, **fields):
+    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "event": event, **fields}
+    line = json.dumps(rec, ensure_ascii=False)
+    print(line, flush=True)
+    try:
+        with _log_lock:
+            GAME_LOG.parent.mkdir(parents=True, exist_ok=True)
+            with GAME_LOG.open("a", encoding="utf-8") as f:
+                f.write(line + "\n")
+    except OSError:
+        pass  # a full/unwritable disk must not break the game
+
+
+def _round_id_at(idx):
+    """Which round a player is looking at for phase index idx (same mapping the
+    pages use: rounds order, idx % len)."""
+    rounds = scan_rounds()
+    return rounds[idx % len(rounds)]["id"] if rounds else None
 
 
 def prompt_pool():
@@ -97,6 +127,8 @@ def record_rating(body):
         RATINGS.parent.mkdir(parents=True, exist_ok=True)
         with RATINGS.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    log_event("rating", round=rec["round"], pack=rec["pack"],
+              rating=rec["rating"], note=rec["note"])
     return None
 
 
@@ -174,10 +206,13 @@ def run_fresh(round_id):
         tail = (proc.stdout or proc.stderr or "").strip().splitlines()[-1:] or [""]
         if proc.returncode != 0:
             _fresh_job.update(status="error", error=tail[0])
+            log_event("fresh_error", round=round_id, error=tail[0])
         else:
             _fresh_job.update(status="done")
+            log_event("fresh_done", round=round_id)
     except Exception as e:  # noqa: BLE001
         _fresh_job.update(status="error", error=str(e))
+        log_event("fresh_error", round=round_id, error=str(e))
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -310,6 +345,7 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 round_id = f"fresh_{time.strftime('%Y%m%d_%H%M%S')}"
                 _fresh_job.update(status="generating", id=round_id, error=None)
+                log_event("fresh_start", round=round_id)
                 threading.Thread(target=run_fresh, args=(round_id,), daemon=True).start()
             self._send(200, json.dumps(_fresh_job))
         elif url.path == "/api/rating":
@@ -351,9 +387,21 @@ class Handler(BaseHTTPRequestHandler):
             err = _apply_game(path, body)
             snap = _snapshot_locked()
         if err is not None:
+            log_event("reject", action=path, error=err[1],
+                      **{k: body[k] for k in ("count", "i", "card") if k in body})
             self._send(err[0], json.dumps({"error": err[1]}))
-        else:
-            self._send(200, json.dumps(snap))
+            return
+        fields = {"round": _round_id_at(snap["idx"])}
+        if path == "/api/start":
+            fields["count"] = snap["count"]
+        elif path == "/api/pawn":
+            fields["player"] = body.get("i")
+            fields["card"] = body.get("card")
+        elif path == "/api/reveal":
+            fields["target"] = snap["target"]
+            fields["pawns"] = snap["pawns"]
+        log_event(path, **fields)
+        self._send(200, json.dumps(snap))
 
 
 def lan_ip():
