@@ -78,7 +78,8 @@
   .toast { position:fixed; bottom:18px; right:18px; background:var(--gold); color:#17151a; padding:10px 16px; border-radius:8px; font-weight:600; z-index:200; }
 
   /* rating dialog: a deliberate modal gate between rounds — it opens with the
-     reveal and only closes once a rating is submitted (no backdrop dismiss).
+     reveal and closes on "submit rating" or an explicit "skip" (no backdrop
+     dismiss).
      E-ink contrast rules: the play tablet is a color panel but muted with low
      color variance, so hue alone (gold vs gray) washes out. State and emphasis
      are carried by luminance and glyph shape instead: solid black backdrop and
@@ -93,7 +94,8 @@
   .stars button.on { color:var(--gold); }
   .modal input { font:inherit; color:#fff; background:#000; border:2px solid #fff; border-radius:10px; padding:10px 12px; width:100%; }
   .modal input::placeholder { color:#8d8794; opacity:1; }
-  .modal .row { display:flex; justify-content:flex-end; }
+  .modal .row { display:flex; justify-content:flex-end; gap:10px; }
+  .modal .row .skipbtn { background:none; color:#fff; border:2px solid #fff; }
   .modal .row button.primary { background:#fff; color:#000; border:3px solid #000; font-weight:800; }
 </style>
 </head>
@@ -293,10 +295,13 @@ function renderRatingDialog() {
   note.addEventListener("input", () => { ratingNote = note.value; });
   note.addEventListener("keydown", e => { if (e.key === "Enter") submitRating(); });
   const row = document.createElement("div"); row.className = "row";
+  const skip = document.createElement("button"); skip.id = "ratingskip"; skip.className = "skipbtn";
+  skip.textContent = T("rating.skip");
+  skip.addEventListener("click", skipRating);
   const submit = document.createElement("button"); submit.id = "ratingsubmit"; submit.className = "primary";
   submit.textContent = T("rating.submit");
   submit.addEventListener("click", submitRating);
-  row.appendChild(submit);
+  row.append(skip, submit);
   box.append(h, rid, stars, note, row);
   m.appendChild(box);
   document.body.appendChild(m);
@@ -309,7 +314,7 @@ function syncRatingStars() {
     b.classList.toggle("on", on);
     b.textContent = on ? "★" : "☆"; // shape, not just color: hue washes out on the muted e-ink panel
   });
-  const s = $("#ratingsubmit"); if (s) s.disabled = false;
+  const s = $("#ratingsubmit"); if (s) s.disabled = ratingPick === 0;
 }
 
 async function submitRating() {
@@ -319,6 +324,14 @@ async function submitRating() {
   toast(T("rating.saved"));
   closeRatingDialog();
   if (await postJSON("/api/next")) tick(); // the rating was the gate: submitting it advances the round
+}
+
+function skipRating() {
+  // skipping is a legal advance: the round just goes unrated (no line in
+  // ratings.jsonl); the game moves on without blocking the table
+  if (!ratingOpen) return;
+  closeRatingDialog();
+  postJSON("/api/next").then(ok => { if (ok) tick(); });
 }
 
 /* ---------- phases ---------- */

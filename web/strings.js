@@ -44,6 +44,7 @@
       "rating.title": "How was this round?",
       "rating.notePlaceholder": "optional note\u2026",
       "rating.submit": "submit rating",
+      "rating.skip": "skip",
       "rating.saved": "rating saved \u2014 thanks",
 
       /* empty state + toasts */
@@ -96,6 +97,7 @@
       "rating.title": "Cum a fost runda?",
       "rating.notePlaceholder": "noti\u021boe op\u021bional\u0103\u2026",
       "rating.submit": "salveaz\u0103 nota",
+      "rating.skip": "sari peste",
       "rating.saved": "not\u0103 salvat\u0103 \u2014 mul\u021bumesc",
 
       /* empty state + toasts */
