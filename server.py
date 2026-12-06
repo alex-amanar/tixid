@@ -3,7 +3,9 @@
 Serves the tablet page (web/index.html at /) and the phone storyteller page
 (web/secret.html at /secret), exposes the round manifest derived from
 generated/, owns the game phase machine server-side, and can kick off live
-generation of a fresh round via generate_variants.py.
+generation of a fresh round via generate_variants.py. Playthrough ratings
+(POST /api/rating) append to eval/ratings.jsonl, tagged with the prompt pack
+each round came from - the tuning signal for future pack revisions.
 
 Run:  python server.py [port]     (default 8010)
 """
@@ -21,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 GEN = ROOT / "generated"
 WEB = ROOT / "web"
-PROMPT_FILES = ("prompts.json", "prompts_tweak.json")
+PROMPT_FILES = ("prompts.json", "prompts_tweak.json", "prompts_pack2.json", "prompts_pack2_tweak.json", "prompts_pack2_tweak2.json")
 
 _fresh_lock = threading.Lock()
 _fresh_job = {"status": "idle", "id": None, "error": None}
@@ -33,6 +35,13 @@ _game_lock = threading.Lock()
 _game = {"phase": "setup", "idx": 0, "count": 0, "target": None, "pawns": []}
 IMAGES_PER_ROUND = 4  # scan_rounds() guarantees exactly four images per round
 GAME_POSTS = ("/api/start", "/api/described", "/api/pawn", "/api/reveal", "/api/next")
+
+# Playthrough ratings: append-only JSONL, one line per submitted rating, tagged
+# with the prompt pack the played round came from. The tablet's rating dialog
+# gates the round end (reveal -> rating -> next), so every played round leaves
+# a trace here for offline pack tuning.
+RATINGS = ROOT / "eval" / "ratings.jsonl"
+_ratings_lock = threading.Lock()
 
 
 def prompt_pool():
@@ -48,6 +57,47 @@ def lookup_prompt(round_id):
         if p["id"] == round_id:
             return f"{p['core']}, {p['style']}"
     return ""
+
+
+def pack_of(round_id):
+    """Which prompt pack file (by stem) defines this round id — the per-pack tag
+    for ratings. Fresh rounds own their id, so they tag as "fresh"; a round id
+    that matches no pack file (deleted/rename) tags as "unknown"."""
+    rid = str(round_id)
+    for name in PROMPT_FILES:
+        try:
+            for p in json.loads((ROOT / name).read_text(encoding="utf-8")):
+                if p.get("id") == rid:
+                    return Path(name).stem
+        except (OSError, ValueError):
+            continue  # a pack file being edited offline must not break rating
+    return "fresh" if rid.startswith("fresh_") else "unknown"
+
+
+def record_rating(body):
+    """Validate one rating and append it to eval/ratings.jsonl.
+    Returns None on success, or (http_status, error_message)."""
+    rating = body.get("rating")
+    rid = body.get("round")
+    if not _is_int(rating) or not 1 <= rating <= 5:
+        return (400, "rating must be an integer from 1 to 5")
+    if not isinstance(rid, str) or not rid or len(rid) > 120:
+        return (400, "round must be a non-empty string of at most 120 chars")
+    note = body.get("note") or ""
+    if not isinstance(note, str) or len(note) > 500:
+        return (400, "note must be a string of at most 500 chars")
+    rec = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "round": rid,
+        "pack": pack_of(rid),
+        "rating": rating,
+        "note": note.strip(),
+    }
+    with _ratings_lock:
+        RATINGS.parent.mkdir(parents=True, exist_ok=True)
+        with RATINGS.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return None
 
 
 # Order memoization for scan_rounds(): the pack order is shuffled ONCE per
@@ -262,6 +312,16 @@ class Handler(BaseHTTPRequestHandler):
                 _fresh_job.update(status="generating", id=round_id, error=None)
                 threading.Thread(target=run_fresh, args=(round_id,), daemon=True).start()
             self._send(200, json.dumps(_fresh_job))
+        elif url.path == "/api/rating":
+            body = self._read_json_body()
+            if body is None:
+                self._send(400, json.dumps({"error": "expected a JSON object"}))
+                return
+            err = record_rating(body)
+            if err is not None:
+                self._send(err[0], json.dumps({"error": err[1]}))
+            else:
+                self._send(200, json.dumps({"ok": True}))
         elif url.path in GAME_POSTS:
             self._game_post(url.path)
         else:

@@ -46,13 +46,18 @@ button is the only runtime contact: game server shells out to
   Models on disk: anima, krea2 (in use), mage_flow, qwen_image21.
   **flux-klein is NOT downloaded** (see backlog). ~40-44 s/image at 1024²,
   8 steps, sequential queue.
-- **game server** on :8010 (stdlib only, any python 3.9+):
-  `python C:\_play\tixid\server.py 8010` → tablet `http://<host>:8010/`,
+- **game server** on :8010 (stdlib only, any python 3.9+), run from tixid's
+  own venv — never thenoise's:
+  `C:\_play\tixid\.venv\Scripts\python.exe C:\_play\tixid\server.py 8010` →
+  tablet `http://<host>:8010/`,
   storyteller phone `http://<host>:8010/secret`. API: `GET /api/manifest`,
   `GET /api/img?path=generated/...`, `GET /api/state`, `POST /api/fresh`
   (409 while generating), and the phase actions `POST /api/start`,
   `/api/described`, `/api/pawn`, `/api/reveal`, `/api/next` (409 on
-  wrong-phase). Pack order AND each pack's image order are randomized
+  wrong-phase), plus `POST /api/rating` (append-only playthrough ratings in
+  `eval/ratings.jsonl`: ts, round, pack, rating 1–5, note; pack = the prompt
+  file the round id came from, so ratings aggregate per pack for tuning).
+  Pack order AND each pack's image order are randomized
   server-side once per process (memoized so every page sees the same order;
   restart re-randomizes; fresh rounds append at the end). Phase state
   (setup/secret/guess/reveal, idx, count,
@@ -68,11 +73,13 @@ then start one. Same for stray thenoise serves. Also: PowerShell 5.1
 
 ## Inventory (generated/)
 
-16 round folders: 10 pack rounds (`prompts.json`), 4 tweak rounds
-(`prompts_tweak.json`: door_meadow/kite_lighthouse/mask_mountain/book_train,
-all with `_tweak` suffix), 2 live `fresh_*` rounds. Every folder = one round
-= 4 PNGs (seeds 101/202/303/404 for pack rounds; random for fresh).
-`eval/sheets/` has 2×2 contact sheets per round for review.
+58 round folders: 10 pack rounds (`prompts.json`), 4 pack-1 tweak rounds
+(`prompts_tweak.json`), 3 live `fresh_*` rounds, 25 pack-2 rounds
+(`prompts_pack2.json`), 13 pack-2 tweak rounds (`prompts_pack2_tweak.json`),
+3 pack-2 tweak2 rounds (`prompts_pack2_tweak2.json`). Every folder = one round
+= 4 PNGs (pack rounds use seeds 101/202/303/404; fresh use random).
+`eval/sheets/` has 2×2 contact sheets per round for review. Best-version map
+for the pack-2 concepts: `eval/SUMMARY.md` pack-2 section.
 
 ## Hard-won rules (do not regress)
 
@@ -81,6 +88,14 @@ all with `_tweak` suffix), 2 live `fresh_*` rounds. Every folder = one round
    composition; cores with multiplicity + viewpoint/scale cues let seeds
    vary (measured: door_meadow spread 1→4 after tweak). Any new prompt must
    carry such a cue. Full verdicts: `eval/SUMMARY.md`, per-tile: `eval_a/b/c.md`.
+   **Refinement 2026-12-06 (pack 2):** a FORCED single vantage ("seen from
+   directly above") homogenizes the crop across seeds — vantage standardizes,
+   it doesn't invite variance; scale/size/state/depth diversity does
+   (anchor_field spread 3, fish_spire 1→4). Over-constraining (multiplicity +
+   forced vantage + fixed motif) can collapse worse than the plain core
+   (skein_of_geese 3→2, lantern_moths 2→1 — reverted). "Faceless" in the core
+   is sanctioned vocabulary that clears face breaches. Details:
+   `eval_a2/b2/c2/d2/e2/f2.md`, `eval/my_notes2.md`.
 2. Fresh rounds must own their folder id (`fresh_<ts>`) or the resumable
    generator skips them as "exists" (`generate_variants.py` skips existing
    files — that's a feature for batches, a trap for fresh rounds; the server
@@ -97,6 +112,12 @@ all with `_tweak` suffix), 2 live `fresh_*` rounds. Every folder = one round
    silhouettes ok"** (applies to the forge and all future prompts).
 2. **Prompt forge**: subagents draft new cores per style-vein following the
    variance rule; curator (me/user) accepts. Output → prompts.json.
+   **Run 1 done 2026-12-06**: six vein-drafters → `forge/draft_*.json` (30
+   candidates), curated 30→25 into `prompts_pack2.json` (+ 13 `_tweak`,
+   3 `_tweak2` revisions; all registered in server.py). Scripts:
+   `forge/merge_drafts.py`, `forge/curate.py`. Outcome: every concept has a
+   validated best version (14 original / 9 tweak / 2 tweak2). Restart the
+   :8010 server to sample the new packs in fresh rounds.
 3. **Model bake-off**: qwen_image21 is on disk; flux2-klein needs
    `scripts/download.py` (verify exact model flag in thenoise repo).
    Compare style adherence + seed variance per model; pack should record

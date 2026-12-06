@@ -1,0 +1,127 @@
+[
+  {
+    "id": "cloud_pumpkins",
+    "core": "Pumpkins scattered at different heights, growing from cloud banks above a flooded field, seen three-quarter view",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "hedge_maze",
+    "core": "A hedge maze glimpsed from very high above, its winding paths slowly coiling into the shape of a sleeping cat",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "root_greenhouse",
+    "core": "A tangled mass of roots lifting a broken greenhouse into the night air, seen from far away across an empty field",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "sunflower_roof",
+    "core": "Rows of sunflowers spilling from rooftop gardens, seen from a low odd angle toward a buried moon",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "bed_flood",
+    "core": "A bed drifting above its own flooded floor, sheets trailing like roots, seen from a high odd angle",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "chair_walk",
+    "core": "A flock of kitchen chairs walking on their seats across the ceiling, plates orbiting like slow moons",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "teacup_orbit",
+    "core": "Dozens of teacups orbiting one lit chandelier, each cup holding a tiny storm at different heights",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "window_garden",
+    "core": "A bay window whose glass opens onto an upside-down garden, roots dangling into the room, three-quarter view",
+    "style": "children's picture-book illustration, soft gouache texture, muted pastel palette, grainy paper grain"
+  },
+  {
+    "id": "gear_orchard",
+    "core": "Scattered at different heights, an orchard of interlocking gears growing out of a misty field",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "gramophone_dunes",
+    "core": "A crowd of gramophons scattered across rolling dunes, each blowing a ribbon of sound toward the moon",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "watch_bloom",
+    "core": "A pocket watch opened wide like a flower, its clock hands sprouting branches, seen from far below",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "windup_mice",
+    "core": "A parade of wind-up mice hauling a clockwork moon across a tabletop, seen from a low odd angle",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "dusk_wire",
+    "core": "A flock of faceless shadow birds roosting on a wire strung with stars between two rooftops at dusk",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "lantern_moths",
+    "core": "A swarm of glowing moths carrying thimble-sized lanterns around a crescent moon floating in an indoor sea",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "sleep_beds",
+    "core": "Dozens of beds scattered at different heights in the night sky, each hung by a single glowing thread",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "star_jars",
+    "core": "A crowd of glass jars collecting fallen stars over a dark meadow, seen from far out on a hill",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "window_river",
+    "core": "Many warm windows drifting down a slow night river, seen from a low odd angle on the bank",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "anchor_field",
+    "core": "Anchors scattered at different heights across the seafloor, each one sprouting its own tangled garden",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "boat_flock",
+    "core": "A flock of rowboats moored to the roots of one enormous drifting tree on open water",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "crane_herons",
+    "core": "A row of harbor cranes bowing toward the water like feeding herons at dawn",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "fish_spire",
+    "core": "Seen from deep below the ice, a school of fish streams upward through a drowned bell tower",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "lantern_net",
+    "core": "Dozens of lantern-fish tangled in a net slung between two sea cliffs above a sleeping harbor",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "balloon_ferry",
+    "core": "A fleet of striped hot-air balloons moored to a pier of clouds, seen from far below",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "feather_drift",
+    "core": "A handful of enormous feathers drifting at different heights above a sleeping village",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "skein_of_geese",
+    "core": "A long skein of geese stitching a thread of light between cloud mountains, seen from a low odd angle",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  }
+]

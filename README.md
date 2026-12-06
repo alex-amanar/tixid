@@ -31,13 +31,15 @@ from the pack, so mid-session rounds are generated live (~3 min for 4).
 ## Run
 
 ```
-python server.py            # game at http://localhost:8010
-python generate_variants.py # offline batch, e.g. the whole pack
-python generate_variants.py prompts_tweak.json
+.venv\Scripts\python.exe server.py            # game at http://localhost:8010
+.venv\Scripts\python.exe generate_variants.py # offline batch, e.g. the whole pack
+.venv\Scripts\python.exe generate_variants.py prompts_tweak.json
 ```
 
-The thenoise image server (`http://localhost:8000`) must be running for
-generation; the game server itself needs no dependencies (stdlib only).
+The game has its own venv (`.venv`, tixid-only — it no longer borrows
+thenoise's): the server and generator are stdlib-only; Pillow (the one real
+dependency, for `make_sheets.py`) lives there too. The thenoise image server
+(`http://localhost:8000`) must be running for generation.
 
 The game server binds all interfaces and prints two URLs on startup: the
 tablet (guessers, 4-image grid) at `http://<host>:8010/` and the
@@ -68,7 +70,12 @@ person around the display. Flow per round:
 4. **Reveal**: the described image is highlighted, pawns show ✓/✗, and the
    hit count is shown. Zero points anywhere — a sandbox for the words, not a
    ledger.
-5. **next round →**; the **fresh round** button generates a new one live.
+5. **next round →** opens the rating dialog: the table taps a 1–5 rating
+   (+ optional note) for the round just played; submitting stores it in
+   `eval/ratings.jsonl` — tagged with the prompt pack the round came from,
+   the tuning signal for future pack revisions — and advances to the next
+   round.
+6. The **fresh round** button generates a new one live.
 
 ## Files
 
@@ -78,6 +85,7 @@ person around the display. Flow per round:
 | prompts.md | pack rules + evaluation verdicts |
 | generated/&lt;round&gt;/v*_s*.png | the art (4 seeds per round) |
 | eval/ | rubric, per-round findings, contact sheets |
+| eval/ratings.jsonl | playthrough ratings, append-only, one line per rating (ts, round, pack, rating, note) |
 | generate_variants.py | batch generator (thenoise HTTP API) |
 | make_sheets.py | 2x2 contact sheets for review |
 | server.py | game server (stdlib) |

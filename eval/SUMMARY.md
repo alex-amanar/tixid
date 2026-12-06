@@ -74,3 +74,41 @@ explicit viewpoint/scale cue gives the seeds room.
   book_train — see prompts_tweak.json.
 
 56 images total on disk under generated/ (40 v1 + 16 tweak).
+
+---
+
+# Pack 2 (2026-12-06) — prompt forge run 1
+
+25 new sets: six vein-drafter subagents → `forge/draft_*.json` (30 candidates)
+→ curated 30→25 (`forge/curate.py`). Evaluators: `eval_a2/b2/c2.md`
+(originals), `eval_d2/e2.md` (tweaks), `eval_f2.md` (pass 2); maintainer:
+`eval/my_notes2.md`. Same krea2 turbo, fixed seeds 101/202/303/404.
+
+## Final best-version map (25 concepts)
+
+| best version | concepts |
+|---|---|
+| original (`prompts_pack2.json`) | cloud_pumpkins, hedge_maze, root_greenhouse, bed_flood, chair_walk, teacup_orbit, window_garden, gear_orchard, watch_bloom, star_jars, window_river, crane_herons, skein_of_geese, lantern_moths |
+| `_tweak` (`prompts_pack2_tweak.json`) | sunflower_roof (spread 1→4), boat_flock (2→3), lantern_net (2→3), feather_drift (2→3, faces cleared), dusk_wire, sleep_beds (2→3), windup_mice (faces cleared), gramophone_dunes (1→3), balloon_ferry |
+| `_tweak2` (`prompts_pack2_tweak2.json`) | anchor_field (spread 3), fish_spire (1→4) |
+
+The two reverted tweaks (skein_of_geese_tweak, lantern_moths_tweak) stay on
+disk as playable rounds but are NOT the best version of their concept.
+
+## New findings (refine "variance is invited by the wording")
+
+1. **Forced single-vantage cues homogenize.** "Seen from directly above /
+   from a high odd angle" made all 4 seeds share one crop (anchor_field,
+   fish_spire, balloon_ferry pass 1). A vantage standardizes; it does not
+   invite variance.
+2. **Scale/size/state/depth diversity invites variance.** Pass-2 cores replaced
+   vantage cues with "wildly different sizes", "some upright, some half-buried",
+   "at different depths/distances" → anchor_field spread 3, fish_spire spread 4.
+3. **Over-constraint collapses.** Multiplicity + forced vantage + fixed motif
+   together can be worse than the unmodified core (skein_of_geese 3→2,
+   lantern_moths 2→1 — both reverted to original).
+4. **Rule breaches are fixable by wording**: writing "faceless" into the core
+   cleared human faces in feather_drift and windup_mice.
+
+A running :8010 game server must be RESTARTED to sample from the new packs
+(PROMPT_FILES is fixed at process start).

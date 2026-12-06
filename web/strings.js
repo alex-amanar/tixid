@@ -40,6 +40,12 @@
       "phase.theOne": "\u2605 THE ONE",
       "phase.cardAlt": "card {n}",
 
+      /* rating dialog (tablet, gates the round end) */
+      "rating.title": "How was this round?",
+      "rating.notePlaceholder": "optional note\u2026",
+      "rating.submit": "submit rating",
+      "rating.saved": "rating saved \u2014 thanks",
+
       /* empty state + toasts */
       "empty.noRounds": "No rounds yet. Hit \u201cfresh round\u201d to generate one, or run the pipeline offline.",
       "toast.freshReady": "fresh round ready",
@@ -85,6 +91,12 @@
       "phase.nextBtn": "runda urm\u0103toare \u2192",
       "phase.theOne": "\u2605 ACEASTA E",
       "phase.cardAlt": "cardul {n}",
+
+      /* rating dialog (tablet, gates the round end) */
+      "rating.title": "Cum a fost runda?",
+      "rating.notePlaceholder": "noti\u021boe op\u021bional\u0103\u2026",
+      "rating.submit": "salveaz\u0103 nota",
+      "rating.saved": "not\u0103 salvat\u0103 \u2014 mul\u021bumesc",
 
       /* empty state + toasts */
       "empty.noRounds": "\u00cenc\u0103 nu ave\u021bi nicio rund\u0103. Ap\u0103sa\u021bi \u201erund\u0103 nou\u0103\u201d ca s\u0103 genera\u021bi una, sau rula\u021bi pipeline-ul offline.",

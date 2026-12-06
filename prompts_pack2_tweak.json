@@ -1,0 +1,67 @@
+[
+  {
+    "id": "anchor_field_tweak",
+    "core": "Anchors of wildly different sizes scattered across the seafloor, each sprouting its own tangled garden, seen from far above through rippling water",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "boat_flock_tweak",
+    "core": "Dozens of rowboats moored to the tangled roots of an enormous drifting tree, seen from a low odd angle at waterline, boats scattered at different distances",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "fish_spire_tweak",
+    "core": "Seen from directly above thin ice, a drowned bell tower with hundreds of fish spiraling up through its bell mouth",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "lantern_net_tweak",
+    "core": "A torn net drifting between sea cliffs, dozens of lantern-fish escaping from it at different heights and distances above the water",
+    "style": "ink-wash illustration, monochrome with one accent color, sparse dreamlike composition"
+  },
+  {
+    "id": "sunflower_roof_tweak",
+    "core": "Sunflowers spilling from rooftop gardens in uneven drifts, seen from a high odd angle across the city, a pale moon low on the horizon",
+    "style": "flat risograph-style illustration, limited two-color palette, grainy print texture, dreamlike"
+  },
+  {
+    "id": "balloon_ferry_tweak",
+    "core": "A fleet of striped hot-air balloons of very different sizes scattered at different heights above a pier of clouds, seen from far below and off to one side",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "feather_drift_tweak",
+    "core": "A handful of enormous feathers drifting at different heights above a sleeping village, seen from very high above, tiny faceless silhouettes in the streets",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "skein_of_geese_tweak",
+    "core": "A long skein of geese stitching a winding thread of light between cloud mountains, seen from far away across a dark lake",
+    "style": "soft-edged storybook painting, dreamy twilight colors, quiet mood"
+  },
+  {
+    "id": "dusk_wire_tweak",
+    "core": "A flock of faceless shadow birds roosting on a wire strung with stars above a city at dusk, seen from a high odd angle",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "lantern_moths_tweak",
+    "core": "A swarm of glowing moths carrying thimble-sized lanterns scattered at different heights above an indoor sea, a crescent moon reflection broken on the water",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "sleep_beds_tweak",
+    "core": "Dozens of beds of very different sizes scattered at different heights in the night sky, each hung by a single glowing thread, seen from a low odd angle on the ground below",
+    "style": "moonlit storybook illustration, deep indigo night palette, warm lamp accents, soft grain"
+  },
+  {
+    "id": "windup_mice_tweak",
+    "core": "A parade of faceless wind-up mice hauling a clockwork moon across an endless tabletop, seen from a high odd angle, mice at different distances",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  },
+  {
+    "id": "gramophone_dunes_tweak",
+    "core": "An enormous crowd of gramophons half-buried in dunes, seen from very high above, sound ribbons tangling into knots above them",
+    "style": "surreal paper-collage illustration, torn paper edges, muted earth tones, folk-art feel"
+  }
+]
