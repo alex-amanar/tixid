@@ -103,6 +103,13 @@ for the pack-2 concepts: `eval/SUMMARY.md` pack-2 section.
 3. `sessions/` must exist (server creates it now).
 4. Style clauses work well on krea2 (gouache/ink/riso/collage all held, no
    photoreal slip, no in-image text). Keep style clauses in the pack.
+5. **The play tablet's e-ink panel is color but muted** (2026-12-06): colors
+   render desaturated with low variance between them, so hue-only state
+   distinctions (gold vs gray stars) wash out to invisible. Carry state by
+   luminance, glyph shape (☆ vs ★), weight and heavy borders instead — never
+   hue alone. The rating dialog is the reference implementation: solid black
+   backdrop/box, 3px white border, white text, outline→filled stars, white
+   submit button. Apply the same lens to any future play-surface UI.
 
 ## Backlog, in priority order
 
