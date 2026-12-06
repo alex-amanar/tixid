@@ -139,6 +139,7 @@ for the pack-2 concepts: `eval/SUMMARY.md` pack-2 section.
 ## Working agreements for sessions
 
 - This repo is small on purpose; keep new docs here, not scattered.
+- Prefer granular commits (one logical change per commit); squash only on request.
 - Generation is slow (≈44 s/image, sequential): batch it, run in background,
   do docs/eval while it cooks.
 - Don't inline big file contents in replies; read files on demand.
