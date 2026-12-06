@@ -21,7 +21,9 @@
   .spacer { flex:1; }
   .dim { color:var(--dim); }
   main { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:14px; overflow:auto; }
-  .phasebar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  /* min-height reserves the tallest phasebar variant (one with a button: ~46px
+     with padding + border), so secret -> guess doesn't shift the grid down */
+  .phasebar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; min-height:46px; }
   .who b { color:var(--gold); }
 
   /* guess grid: 2x2, fills the screen on a tablet */
